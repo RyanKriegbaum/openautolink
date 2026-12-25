@@ -166,6 +166,8 @@ internal class BufferedAudioStream(
 
     /** Hands frames to the sink while playing, keeping about [LEAD_MILLIS] of audio ahead of real time. */
     private fun feed() {
+        // Best effort: plain JVM tests have no android.os.Process implementation.
+        runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
         try {
             while (!closed.get()) {
                 synchronized(lock) {

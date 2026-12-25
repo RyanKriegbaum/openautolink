@@ -894,6 +894,8 @@ private class AudioOutputTrack(
         return "media stage=audio-route $qualification scope=own usage=${PassiveAudioRouteDiagnostics.bounded(attrs?.usage)} content=${PassiveAudioRouteDiagnostics.bounded(attrs?.contentType)} device=${PassiveAudioRouteDiagnostics.bounded(device)}"
     }
     private fun run() {
+        // Match the Android Auto playback threads. Best effort: audio still runs at default priority.
+        runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
         var current: AudioTrack? = null
         var codec: MediaCodec? = null
         fun releaseTrack() {
